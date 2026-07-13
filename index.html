@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Deli Case — Boar's Head Championship Bracket</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deli-red:#9E1B32;
+    --brine:#F7EFE2;
+    --paper:#FFFDF7;
+    --char:#1C1917;
+    --gold:#C9A227;
+    --pink:#E8A7A0;
+    --line:#D8CBB4;
+    --r-ham:#9E1B32;
+    --r-poultry:#B8873A;
+    --r-beef:#7A2E3F;
+    --r-cheese:#C9A227;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--brine);
+    background-image:
+      repeating-linear-gradient(90deg, rgba(28,25,23,.03) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(0deg, rgba(28,25,23,.03) 0 1px, transparent 1px 28px);
+    color:var(--char);font-family:'Roboto Mono',monospace;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1560px;margin:0 auto;padding:0 24px 80px}
+
+  header{border-bottom:3px double var(--char);padding:48px 0 26px;
+    display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px;justify-content:space-between}
+  .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--deli-red);font-weight:700;margin-bottom:10px}
+  h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(50px,8.5vw,108px);line-height:.82;
+    color:var(--deli-red);text-shadow:3px 3px 0 var(--paper),5px 5px 0 var(--char)}
+  .sub{margin-top:16px;font-size:14px;line-height:1.6;max-width:56ch;color:#4a4340}
+  .now-serving{border:2px solid var(--char);background:var(--paper);padding:14px 22px;
+    text-align:center;min-width:200px;box-shadow:5px 5px 0 var(--char)}
+  .now-serving span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7a716c}
+  .now-serving strong{display:block;font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:1;color:var(--deli-red);margin-top:4px}
+
+  .board{margin-top:52px;overflow-x:auto;padding-bottom:16px}
+  .grid{min-width:1460px}
+
+  .region{margin-bottom:40px}
+  .region-head{display:flex;align-items:baseline;gap:12px;border-bottom:1.5px solid var(--char);padding-bottom:6px;margin-bottom:22px}
+  .region-head h2{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.04em;line-height:1}
+  .region-head .note{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a7f78}
+  .swatch{width:14px;height:14px;border:1.5px solid var(--char)}
+
+  .rows{display:flex;align-items:stretch}
+  .round{display:flex;flex-direction:column;justify-content:space-around;flex:1 1 0;padding:0 16px;position:relative}
+  .round-label{position:absolute;top:-24px;left:16px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#a2978f}
+  .match{margin:10px 0}
+
+  .slot{display:flex;align-items:center;gap:10px;width:100%;background:var(--paper);
+    border:1.5px solid var(--char);padding:9px 11px;cursor:pointer;text-align:left;
+    font-family:'Roboto Mono',monospace;font-size:12px;font-weight:500;color:var(--char);
+    transition:transform .12s,background .12s,color .12s}
+  .slot + .slot{border-top:none}
+  .slot:hover:not(:disabled):not(.picked){background:var(--pink);transform:translateX(3px)}
+  .slot:disabled{cursor:default;color:#b5aca6;background:#F2ECE1}
+  .slot:focus-visible{outline:3px solid var(--gold);outline-offset:2px;z-index:2}
+  .slot.picked{background:var(--acc);color:#fff}
+  .slot.picked .seed{color:#fff}
+  .slot.out{text-decoration:line-through;opacity:.42}
+  .seed{font-family:'Bebas Neue',sans-serif;font-size:16px;line-height:1;min-width:20px;color:var(--acc)}
+  .kind{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#a2978f;margin-left:auto;white-space:nowrap}
+  .slot.picked .kind{color:rgba(255,255,255,.7)}
+
+  .rwin{display:flex;align-items:center;justify-content:center;flex:0 0 210px;padding-left:16px}
+  .rwin-card{border:2px solid var(--char);background:var(--paper);box-shadow:5px 5px 0 var(--acc);
+    padding:16px;text-align:center;width:100%}
+  .rwin-card .tag{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#8a7f78;margin-bottom:6px}
+  .rwin-card .nm{font-family:'Playfair Display',serif;font-weight:900;font-size:15px;line-height:1.25;color:var(--acc);min-height:2.4em;display:flex;align-items:center;justify-content:center}
+  .rwin-card .nm.empty{font-family:'Roboto Mono',monospace;font-weight:500;font-size:11px;color:#c7bdb2}
+
+  /* Final Four */
+  .final{border:3px double var(--char);background:var(--paper);padding:34px;margin-top:8px}
+  .final h2{font-family:'Bebas Neue',sans-serif;font-size:34px;text-align:center;color:var(--deli-red);letter-spacing:.03em}
+  .final .cap{text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8a7f78;margin-bottom:26px}
+  .final-rows{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .final-col{display:flex;flex-direction:column;gap:18px;min-width:250px}
+  .final-col .round-label{position:static;margin-bottom:2px}
+  .champ-card{border:2.5px solid var(--char);background:var(--brine);box-shadow:8px 8px 0 var(--deli-red);
+    padding:28px 24px;text-align:center;min-width:270px}
+  .crown{font-size:36px;line-height:1}
+  .champ-card .tag{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:#8a7f78;margin:10px 0 6px}
+  .champ-name{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:22px;
+    line-height:1.2;color:var(--deli-red);min-height:2.4em;display:flex;align-items:center;justify-content:center}
+  .champ-name.empty{font-style:normal;font-family:'Roboto Mono',monospace;font-weight:500;font-size:13px;color:#c7bdb2}
+
+  .bar{margin-top:48px;border-top:3px double var(--char);padding-top:22px;
+    display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .reset{background:var(--char);color:var(--brine);border:none;font-family:'Roboto Mono',monospace;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:13px 26px;cursor:pointer;font-weight:700}
+  .reset:hover{background:var(--deli-red)}
+  .reset:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .fine{font-size:10.5px;color:#8a7f78;line-height:1.7;max-width:62ch}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">Sliced thin · Est. 1905 · Take a number</div>
+    <h1>The Deli<br>Case</h1>
+    <p class="sub">Thirty-two Boar's Head products across four regions — Ham, Poultry, Beef &amp; Pork, and Cheese. Click to advance. Region winners meet in the Final Four, and one product leaves with the crown.</p>
+  </div>
+  <div class="now-serving">
+    <span>Now serving</span>
+    <strong id="counter">01</strong>
+    <span id="round-name">Regional Round 1</span>
+  </div>
+</header>
+
+<div class="board"><div class="grid" id="grid"></div></div>
+
+<div class="final" id="final"></div>
+
+<div class="bar">
+  <button class="reset" id="reset">Clear the counter</button>
+  <p class="fine">Seeds assigned by deli-case prominence, not by taste. Disputes may be filed at the register. Boar's Head is a registered trademark of its owner; this bracket is an unaffiliated fan project.</p>
+</div>
+
+</div>
+
+<script>
+const REGIONS = [
+  {name:"Ham", accent:"var(--r-ham)", note:"The bone-in bloodline",
+   teams:[
+    {s:1,n:"Sweet Slice Smoked Ham",k:"Ham"},{s:8,n:"Deluxe Low Sodium Ham",k:"Ham"},
+    {s:4,n:"Black Forest Smoked Ham",k:"Ham"},{s:5,n:"Maple Glazed Honey Coat Ham",k:"Ham"},
+    {s:3,n:"Tavern Ham",k:"Ham"},{s:6,n:"Cajun Style Tasso Ham",k:"Ham"},
+    {s:2,n:"Virginia Brand Baked Ham",k:"Ham"},{s:7,n:"Rosemary & Sundried Tomato Ham",k:"Ham"}
+  ]},
+  {name:"Poultry", accent:"var(--r-poultry)", note:"Turkey & chicken",
+   teams:[
+    {s:1,n:"Ovengold Roasted Turkey",k:"Turkey"},{s:8,n:"Golden Classic Chicken",k:"Chicken"},
+    {s:4,n:"Cracked Pepper Mill Turkey",k:"Turkey"},{s:5,n:"Bold Buffalo Chicken",k:"Chicken"},
+    {s:3,n:"Everroast Chicken",k:"Chicken"},{s:6,n:"Mesquite Wood Smoked Turkey",k:"Turkey"},
+    {s:2,n:"Golden Catering Turkey",k:"Turkey"},{s:7,n:"Blazing Buffalo Turkey",k:"Turkey"}
+  ]},
+  {name:"Beef & Pork", accent:"var(--r-beef)", note:"The heavy hitters",
+   teams:[
+    {s:1,n:"Londonport Top Round Roast Beef",k:"Beef"},{s:8,n:"Beef Bologna",k:"Bologna"},
+    {s:4,n:"Deluxe Roast Beef",k:"Beef"},{s:5,n:"Genoa Salami",k:"Salami"},
+    {s:3,n:"Pastrami Round",k:"Pastrami"},{s:6,n:"Hot Capocollo",k:"Pork"},
+    {s:2,n:"Corned Beef Brisket",k:"Beef"},{s:7,n:"Sopressata",k:"Salami"}
+  ]},
+  {name:"Cheese", accent:"var(--r-cheese)", note:"The melt division",
+   teams:[
+    {s:1,n:"Vermont Cheddar",k:"Cheese"},{s:8,n:"Muenster",k:"Cheese"},
+    {s:4,n:"Gold Label Swiss",k:"Cheese"},{s:5,n:"Picante Provolone",k:"Cheese"},
+    {s:3,n:"Yellow American",k:"Cheese"},{s:6,n:"Havarti with Dill",k:"Cheese"},
+    {s:2,n:"Fresh Mozzarella",k:"Cheese"},{s:7,n:"Pepper Jack",k:"Cheese"}
+  ]}
+];
+
+const RLAB = ["Round of 8","Regional Semis","Regional Final"];
+let R, ff, champ;
+
+function init(){
+  R = REGIONS.map(reg=>{
+    const rounds = [reg.teams.map(t=>({...t}))];
+    rounds.push([null,null,null,null]);
+    rounds.push([null,null]);
+    rounds.push([null]);
+    return rounds;
+  });
+  ff = [null,null];       // final four winners (0: ham/poultry, 1: beef/cheese)
+  champ = null;
+  render();
+}
+
+function pick(reg,r,i){
+  const w = R[reg][r][i];
+  if(!w) return;
+  for(let d=r+1;d<4;d++){
+    R[reg][d][Math.floor(i/(2**(d-r)))] = null;
+  }
+  R[reg][r+1][Math.floor(i/2)] = {...w, reg};
+  // clear finals downstream
+  ff = [null,null]; champ = null;
+  render();
+}
+function pickFF(i){ // i 0..3 = region index
+  const w = R[i][3][0]; if(!w) return;
+  const slot = i<2?0:1;
+  ff[slot] = {...w, reg:i};
+  champ = null;
+  render();
+}
+function pickChamp(slot){
+  if(!ff[slot]) return;
+  champ = {...ff[slot]};
+  render();
+}
+
+function slotBtn(t, accent, state, onclick){
+  const b = document.createElement('button');
+  b.className='slot'; b.style.setProperty('--acc',accent);
+  if(!t){ b.disabled=true; b.innerHTML='<span class="seed">—</span><span>Awaiting winner</span>'; return b; }
+  b.innerHTML = `<span class="seed">${t.s??''}</span><span>${t.n}</span><span class="kind">${t.k}</span>`;
+  if(state==='picked') b.classList.add('picked');
+  if(state==='out') b.classList.add('out');
+  b.onclick = onclick;
+  return b;
+}
+
+function render(){
+  const g = document.getElementById('grid'); g.innerHTML='';
+
+  REGIONS.forEach((reg,ri)=>{
+    const sec = document.createElement('div');
+    sec.className='region'; sec.style.setProperty('--acc',reg.accent);
+    sec.innerHTML = `<div class="region-head">
+        <div class="swatch" style="background:${reg.accent}"></div>
+        <h2>${reg.name} Region</h2>
+        <div class="note">${reg.note}</div>
+      </div>`;
+    const rows = document.createElement('div'); rows.className='rows';
+
+    for(let r=0;r<3;r++){
+      const col = document.createElement('div'); col.className='round';
+      const lab=document.createElement('div'); lab.className='round-label'; lab.textContent=RLAB[r];
+      col.appendChild(lab);
+      for(let m=0;m<R[ri][r].length/2;m++){
+        const match=document.createElement('div'); match.className='match';
+        [0,1].forEach(k=>{
+          const idx=m*2+k, t=R[ri][r][idx], nxt=R[ri][r+1][m];
+          let state=null;
+          if(t&&nxt) state = (nxt.n===t.n)?'picked':'out';
+          match.appendChild(slotBtn(t,reg.accent,state,()=>pick(ri,r,idx)));
+        });
+        col.appendChild(match);
+      }
+      rows.appendChild(col);
+    }
+    const win=document.createElement('div'); win.className='rwin';
+    const w=R[ri][3][0];
+    win.innerHTML=`<div class="rwin-card" style="--acc:${reg.accent}">
+        <div class="tag">${reg.name} Champion</div>
+        <div class="nm ${w?'':'empty'}">${w?w.n:'Undecided'}</div>
+      </div>`;
+    rows.appendChild(win);
+    sec.appendChild(rows);
+    g.appendChild(sec);
+  });
+
+  // Final Four
+  const f=document.getElementById('final');
+  f.innerHTML = `<h2>The Final Four</h2><div class="cap">Region champions · Winner takes the case</div>`;
+  const wrap=document.createElement('div'); wrap.className='final-rows';
+
+  const left=document.createElement('div'); left.className='final-col';
+  const l1=document.createElement('div'); l1.className='round-label'; l1.textContent='Semifinal · Ham vs Poultry';
+  left.appendChild(l1);
+  const m1=document.createElement('div'); m1.className='match';
+  [0,1].forEach(i=>{
+    const t=R[i][3][0]; let st=null;
+    if(t&&ff[0]) st = ff[0].reg===i?'picked':'out';
+    m1.appendChild(slotBtn(t,REGIONS[i].accent,st,()=>pickFF(i)));
+  });
+  left.appendChild(m1);
+  const l2=document.createElement('div'); l2.className='round-label'; l2.textContent='Semifinal · Beef vs Cheese';
+  left.appendChild(l2);
+  const m2=document.createElement('div'); m2.className='match';
+  [2,3].forEach(i=>{
+    const t=R[i][3][0]; let st=null;
+    if(t&&ff[1]) st = ff[1].reg===i?'picked':'out';
+    m2.appendChild(slotBtn(t,REGIONS[i].accent,st,()=>pickFF(i)));
+  });
+  left.appendChild(m2);
+  wrap.appendChild(left);
+
+  const mid=document.createElement('div'); mid.className='final-col';
+  const ml=document.createElement('div'); ml.className='round-label'; ml.textContent='The Final Cut';
+  mid.appendChild(ml);
+  const m3=document.createElement('div'); m3.className='match';
+  [0,1].forEach(s=>{
+    const t=ff[s]; let st=null;
+    if(t&&champ) st = champ.n===t.n?'picked':'out';
+    m3.appendChild(slotBtn(t, t?REGIONS[t.reg].accent:'var(--char)', st, ()=>pickChamp(s)));
+  });
+  mid.appendChild(m3);
+  wrap.appendChild(mid);
+
+  const cc=document.createElement('div'); cc.className='champ-card';
+  cc.innerHTML=`<div class="crown">${champ?'🏆':'🐗'}</div>
+    <div class="tag">${champ?'Deli Case Champion':'Undecided'}</div>
+    <div class="champ-name ${champ?'':'empty'}">${champ?champ.n:'Nothing has earned the crown'}</div>`;
+  wrap.appendChild(cc);
+  f.appendChild(wrap);
+
+  // counter
+  let made=0;
+  R.forEach(reg=>{ made += reg.slice(1).flat().filter(Boolean).length; });
+  made += ff.filter(Boolean).length + (champ?1:0);
+  const c=document.getElementById('counter');
+  c.textContent=String(Math.min(made+1,31)).padStart(2,'0');
+  let rn='Regional Round 1';
+  if(made>=16) rn='Regional Semis';
+  if(made>=24) rn='Regional Finals';
+  if(made>=28) rn='Final Four';
+  if(made>=30) rn='The Final Cut';
+  if(made>=31) rn='Champion crowned';
+  document.getElementById('round-name').textContent=rn;
+}
+
+document.getElementById('reset').onclick=init;
+init();
+</script>
+</body>
+</html>
