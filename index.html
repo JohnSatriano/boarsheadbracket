@@ -5,19 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Deli Case — Boar's Head Championship Bracket</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,900;1,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   :root{
-    --deli-red:#9E1B32;
-    --brine:#F7EFE2;
-    --paper:#FFFDF7;
-    --char:#1C1917;
-    --gold:#C9A227;
-    --pink:#E8A7A0;
-    --line:#D8CBB4;
-    --r-ham:#9E1B32;
-    --r-poultry:#B8873A;
-    --r-beef:#7A2E3F;
-    --r-cheese:#C9A227;
+    --deli-red:#9E1B32; --brine:#F7EFE2; --paper:#FFFDF7; --char:#1C1917;
+    --gold:#C9A227; --pink:#E8A7A0; --line:#D8CBB4;
+    --r-ham:#9E1B32; --r-poultry:#B8873A; --r-beef:#7A2E3F; --r-cheese:#C9A227;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -76,7 +69,6 @@
   .rwin-card .nm{font-family:'Playfair Display',serif;font-weight:900;font-size:15px;line-height:1.25;color:var(--acc);min-height:2.4em;display:flex;align-items:center;justify-content:center}
   .rwin-card .nm.empty{font-family:'Roboto Mono',monospace;font-weight:500;font-size:11px;color:#c7bdb2}
 
-  /* Final Four */
   .final{border:3px double var(--char);background:var(--paper);padding:34px;margin-top:8px}
   .final h2{font-family:'Bebas Neue',sans-serif;font-size:34px;text-align:center;color:var(--deli-red);letter-spacing:.03em}
   .final .cap{text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8a7f78;margin-bottom:26px}
@@ -93,11 +85,54 @@
 
   .bar{margin-top:48px;border-top:3px double var(--char);padding-top:22px;
     display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-  .reset{background:var(--char);color:var(--brine);border:none;font-family:'Roboto Mono',monospace;
-    font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:13px 26px;cursor:pointer;font-weight:700}
-  .reset:hover{background:var(--deli-red)}
-  .reset:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .fine{font-size:10.5px;color:#8a7f78;line-height:1.7;max-width:62ch}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{border:none;font-family:'Roboto Mono',monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;padding:13px 26px;cursor:pointer;font-weight:700}
+  .btn-dark{background:var(--char);color:var(--brine)}
+  .btn-dark:hover{background:var(--deli-red)}
+  .btn-red{background:var(--deli-red);color:#fff;box-shadow:4px 4px 0 var(--char)}
+  .btn-red:hover{background:var(--char)}
+  .btn-red:disabled{background:#C9BFB2;color:#8a7f78;box-shadow:4px 4px 0 #D8CBB4;cursor:not-allowed}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .fine{font-size:10.5px;color:#8a7f78;line-height:1.7;max-width:52ch}
+
+  /* ── Share modal ── */
+  .scrim{position:fixed;inset:0;background:rgba(28,25,23,.72);display:none;
+    align-items:center;justify-content:center;padding:24px;z-index:50;overflow:auto}
+  .scrim.on{display:flex}
+  .modal{background:var(--brine);border:3px solid var(--char);box-shadow:12px 12px 0 var(--deli-red);
+    max-width:560px;width:100%;padding:26px}
+  .modal h3{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--deli-red);letter-spacing:.03em}
+  .modal .lead{font-size:11.5px;color:#4a4340;line-height:1.6;margin:6px 0 18px}
+  .preview{border:2px solid var(--char);background:#fff;min-height:180px;display:flex;
+    align-items:center;justify-content:center;margin-bottom:18px}
+  .preview img{width:100%;display:block}
+  .preview .working{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a7f78}
+  .modal-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .status{font-size:10.5px;color:var(--deli-red);margin-top:12px;min-height:1.3em;letter-spacing:.06em}
+  .close{background:none;border:none;font-family:'Roboto Mono',monospace;font-size:10px;
+    letter-spacing:.18em;text-transform:uppercase;color:#8a7f78;cursor:pointer;padding:13px 0;text-decoration:underline}
+
+  /* ── Offscreen share card (rendered to PNG) ── */
+  #card{position:fixed;left:-99999px;top:0;width:1000px;background:var(--brine);
+    border:6px solid var(--char);padding:44px;font-family:'Roboto Mono',monospace}
+  #card .c-top{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:4px double var(--char);padding-bottom:18px;margin-bottom:26px}
+  #card .c-eye{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--deli-red);font-weight:700}
+  #card .c-h1{font-family:'Bebas Neue',sans-serif;font-size:76px;line-height:.85;color:var(--deli-red);margin-top:6px}
+  #card .c-date{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a7f78;text-align:right}
+  #card .c-champ{border:4px solid var(--char);background:var(--paper);padding:30px;text-align:center;margin-bottom:28px}
+  #card .c-champ .t{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#8a7f78}
+  #card .c-champ .n{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;
+    font-size:44px;color:var(--deli-red);line-height:1.15;margin-top:8px}
+  #card .c-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px}
+  #card .c-cell{border:2px solid var(--char);background:var(--paper);padding:14px 16px}
+  #card .c-cell .r{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8a7f78}
+  #card .c-cell .w{font-family:'Playfair Display',serif;font-weight:900;font-size:17px;line-height:1.25;margin-top:5px}
+  #card .c-foot{border-top:2px solid var(--char);padding-top:14px;display:flex;
+    justify-content:space-between;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a7f78}
+  #card .c-foot b{color:var(--char)}
+
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -118,40 +153,61 @@
 </header>
 
 <div class="board"><div class="grid" id="grid"></div></div>
-
 <div class="final" id="final"></div>
 
 <div class="bar">
-  <button class="reset" id="reset">Clear the counter</button>
-  <p class="fine">Seeds assigned by deli-case prominence, not by taste. Disputes may be filed at the register. Boar's Head is a registered trademark of its owner; this bracket is an unaffiliated fan project.</p>
+  <div class="actions">
+    <button class="btn btn-red" id="share" disabled>Share my bracket</button>
+    <button class="btn btn-dark" id="reset">Clear the counter</button>
+  </div>
+  <p class="fine">Seeds assigned by deli-case prominence, not by taste. Boar's Head is a registered trademark of its owner; this bracket is an unaffiliated fan project.</p>
 </div>
 
 </div>
+
+<!-- Share modal -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="modal">
+    <h3 id="sh-title">Your ticket is ready</h3>
+    <p class="lead">A picture of your finished bracket. Copy it to the clipboard, save it, or send it straight to a group chat.</p>
+    <div class="preview" id="preview"><span class="working">Slicing…</span></div>
+    <div class="modal-actions">
+      <button class="btn btn-red" id="copy">Copy image</button>
+      <button class="btn btn-dark" id="download">Download PNG</button>
+      <button class="btn btn-dark" id="native" style="display:none">Send to…</button>
+      <button class="close" id="close">Close</button>
+    </div>
+    <p class="status" id="status"></p>
+  </div>
+</div>
+
+<!-- Offscreen render target -->
+<div id="card"></div>
 
 <script>
 const REGIONS = [
-  {name:"Ham", accent:"var(--r-ham)", note:"The bone-in bloodline",
+  {name:"Ham", accent:"#9E1B32", note:"The bone-in bloodline",
    teams:[
     {s:1,n:"Sweet Slice Smoked Ham",k:"Ham"},{s:8,n:"Deluxe Low Sodium Ham",k:"Ham"},
     {s:4,n:"Black Forest Smoked Ham",k:"Ham"},{s:5,n:"Maple Glazed Honey Coat Ham",k:"Ham"},
     {s:3,n:"Tavern Ham",k:"Ham"},{s:6,n:"Cajun Style Tasso Ham",k:"Ham"},
     {s:2,n:"Virginia Brand Baked Ham",k:"Ham"},{s:7,n:"Rosemary & Sundried Tomato Ham",k:"Ham"}
   ]},
-  {name:"Poultry", accent:"var(--r-poultry)", note:"Turkey & chicken",
+  {name:"Poultry", accent:"#B8873A", note:"Turkey & chicken",
    teams:[
     {s:1,n:"Ovengold Roasted Turkey",k:"Turkey"},{s:8,n:"Golden Classic Chicken",k:"Chicken"},
     {s:4,n:"Cracked Pepper Mill Turkey",k:"Turkey"},{s:5,n:"Bold Buffalo Chicken",k:"Chicken"},
     {s:3,n:"Everroast Chicken",k:"Chicken"},{s:6,n:"Mesquite Wood Smoked Turkey",k:"Turkey"},
     {s:2,n:"Golden Catering Turkey",k:"Turkey"},{s:7,n:"Blazing Buffalo Turkey",k:"Turkey"}
   ]},
-  {name:"Beef & Pork", accent:"var(--r-beef)", note:"The heavy hitters",
+  {name:"Beef & Pork", accent:"#7A2E3F", note:"The heavy hitters",
    teams:[
     {s:1,n:"Londonport Top Round Roast Beef",k:"Beef"},{s:8,n:"Beef Bologna",k:"Bologna"},
     {s:4,n:"Deluxe Roast Beef",k:"Beef"},{s:5,n:"Genoa Salami",k:"Salami"},
     {s:3,n:"Pastrami Round",k:"Pastrami"},{s:6,n:"Hot Capocollo",k:"Pork"},
     {s:2,n:"Corned Beef Brisket",k:"Beef"},{s:7,n:"Sopressata",k:"Salami"}
   ]},
-  {name:"Cheese", accent:"var(--r-cheese)", note:"The melt division",
+  {name:"Cheese", accent:"#C9A227", note:"The melt division",
    teams:[
     {s:1,n:"Vermont Cheddar",k:"Cheese"},{s:8,n:"Muenster",k:"Cheese"},
     {s:4,n:"Gold Label Swiss",k:"Cheese"},{s:5,n:"Picante Provolone",k:"Cheese"},
@@ -159,158 +215,191 @@ const REGIONS = [
     {s:2,n:"Fresh Mozzarella",k:"Cheese"},{s:7,n:"Pepper Jack",k:"Cheese"}
   ]}
 ];
-
 const RLAB = ["Round of 8","Regional Semis","Regional Final"];
-let R, ff, champ;
+let R, ff, champ, blob=null;
 
 function init(){
-  R = REGIONS.map(reg=>{
-    const rounds = [reg.teams.map(t=>({...t}))];
-    rounds.push([null,null,null,null]);
-    rounds.push([null,null]);
-    rounds.push([null]);
-    return rounds;
-  });
-  ff = [null,null];       // final four winners (0: ham/poultry, 1: beef/cheese)
-  champ = null;
+  R = REGIONS.map(reg=>[reg.teams.map(t=>({...t})),[null,null,null,null],[null,null],[null]]);
+  ff=[null,null]; champ=null; blob=null;
   render();
 }
-
 function pick(reg,r,i){
-  const w = R[reg][r][i];
-  if(!w) return;
-  for(let d=r+1;d<4;d++){
-    R[reg][d][Math.floor(i/(2**(d-r)))] = null;
-  }
-  R[reg][r+1][Math.floor(i/2)] = {...w, reg};
-  // clear finals downstream
-  ff = [null,null]; champ = null;
-  render();
+  const w=R[reg][r][i]; if(!w) return;
+  for(let d=r+1;d<4;d++) R[reg][d][Math.floor(i/(2**(d-r)))]=null;
+  R[reg][r+1][Math.floor(i/2)]={...w,reg};
+  ff=[null,null]; champ=null; render();
 }
-function pickFF(i){ // i 0..3 = region index
-  const w = R[i][3][0]; if(!w) return;
-  const slot = i<2?0:1;
-  ff[slot] = {...w, reg:i};
-  champ = null;
-  render();
-}
-function pickChamp(slot){
-  if(!ff[slot]) return;
-  champ = {...ff[slot]};
-  render();
-}
+function pickFF(i){ const w=R[i][3][0]; if(!w) return; ff[i<2?0:1]={...w,reg:i}; champ=null; render(); }
+function pickChamp(s){ if(!ff[s]) return; champ={...ff[s]}; render(); }
 
-function slotBtn(t, accent, state, onclick){
-  const b = document.createElement('button');
-  b.className='slot'; b.style.setProperty('--acc',accent);
-  if(!t){ b.disabled=true; b.innerHTML='<span class="seed">—</span><span>Awaiting winner</span>'; return b; }
-  b.innerHTML = `<span class="seed">${t.s??''}</span><span>${t.n}</span><span class="kind">${t.k}</span>`;
-  if(state==='picked') b.classList.add('picked');
-  if(state==='out') b.classList.add('out');
-  b.onclick = onclick;
-  return b;
+function slotBtn(t,acc,state,fn){
+  const b=document.createElement('button');
+  b.className='slot'; b.style.setProperty('--acc',acc);
+  if(!t){b.disabled=true;b.innerHTML='<span class="seed">—</span><span>Awaiting winner</span>';return b;}
+  b.innerHTML=`<span class="seed">${t.s??''}</span><span>${t.n}</span><span class="kind">${t.k}</span>`;
+  if(state) b.classList.add(state);
+  b.onclick=fn; return b;
 }
 
 function render(){
-  const g = document.getElementById('grid'); g.innerHTML='';
-
+  const g=document.getElementById('grid'); g.innerHTML='';
   REGIONS.forEach((reg,ri)=>{
-    const sec = document.createElement('div');
-    sec.className='region'; sec.style.setProperty('--acc',reg.accent);
-    sec.innerHTML = `<div class="region-head">
-        <div class="swatch" style="background:${reg.accent}"></div>
-        <h2>${reg.name} Region</h2>
-        <div class="note">${reg.note}</div>
-      </div>`;
-    const rows = document.createElement('div'); rows.className='rows';
-
+    const sec=document.createElement('div'); sec.className='region'; sec.style.setProperty('--acc',reg.accent);
+    sec.innerHTML=`<div class="region-head"><div class="swatch" style="background:${reg.accent}"></div>
+      <h2>${reg.name} Region</h2><div class="note">${reg.note}</div></div>`;
+    const rows=document.createElement('div'); rows.className='rows';
     for(let r=0;r<3;r++){
-      const col = document.createElement('div'); col.className='round';
+      const col=document.createElement('div'); col.className='round';
       const lab=document.createElement('div'); lab.className='round-label'; lab.textContent=RLAB[r];
       col.appendChild(lab);
       for(let m=0;m<R[ri][r].length/2;m++){
         const match=document.createElement('div'); match.className='match';
         [0,1].forEach(k=>{
-          const idx=m*2+k, t=R[ri][r][idx], nxt=R[ri][r+1][m];
-          let state=null;
-          if(t&&nxt) state = (nxt.n===t.n)?'picked':'out';
-          match.appendChild(slotBtn(t,reg.accent,state,()=>pick(ri,r,idx)));
+          const idx=m*2+k,t=R[ri][r][idx],nxt=R[ri][r+1][m];
+          let st=null; if(t&&nxt) st=(nxt.n===t.n)?'picked':'out';
+          match.appendChild(slotBtn(t,reg.accent,st,()=>pick(ri,r,idx)));
         });
         col.appendChild(match);
       }
       rows.appendChild(col);
     }
-    const win=document.createElement('div'); win.className='rwin';
-    const w=R[ri][3][0];
+    const win=document.createElement('div'); win.className='rwin'; const w=R[ri][3][0];
     win.innerHTML=`<div class="rwin-card" style="--acc:${reg.accent}">
-        <div class="tag">${reg.name} Champion</div>
-        <div class="nm ${w?'':'empty'}">${w?w.n:'Undecided'}</div>
-      </div>`;
-    rows.appendChild(win);
-    sec.appendChild(rows);
-    g.appendChild(sec);
+      <div class="tag">${reg.name} Champion</div>
+      <div class="nm ${w?'':'empty'}">${w?w.n:'Undecided'}</div></div>`;
+    rows.appendChild(win); sec.appendChild(rows); g.appendChild(sec);
   });
 
-  // Final Four
   const f=document.getElementById('final');
-  f.innerHTML = `<h2>The Final Four</h2><div class="cap">Region champions · Winner takes the case</div>`;
+  f.innerHTML=`<h2>The Final Four</h2><div class="cap">Region champions · Winner takes the case</div>`;
   const wrap=document.createElement('div'); wrap.className='final-rows';
-
   const left=document.createElement('div'); left.className='final-col';
-  const l1=document.createElement('div'); l1.className='round-label'; l1.textContent='Semifinal · Ham vs Poultry';
-  left.appendChild(l1);
-  const m1=document.createElement('div'); m1.className='match';
-  [0,1].forEach(i=>{
-    const t=R[i][3][0]; let st=null;
-    if(t&&ff[0]) st = ff[0].reg===i?'picked':'out';
-    m1.appendChild(slotBtn(t,REGIONS[i].accent,st,()=>pickFF(i)));
+  [['Semifinal · Ham vs Poultry',[0,1],0],['Semifinal · Beef vs Cheese',[2,3],1]].forEach(([lb,idxs,slot])=>{
+    const l=document.createElement('div'); l.className='round-label'; l.textContent=lb; left.appendChild(l);
+    const m=document.createElement('div'); m.className='match';
+    idxs.forEach(i=>{
+      const t=R[i][3][0]; let st=null;
+      if(t&&ff[slot]) st=ff[slot].reg===i?'picked':'out';
+      m.appendChild(slotBtn(t,REGIONS[i].accent,st,()=>pickFF(i)));
+    });
+    left.appendChild(m);
   });
-  left.appendChild(m1);
-  const l2=document.createElement('div'); l2.className='round-label'; l2.textContent='Semifinal · Beef vs Cheese';
-  left.appendChild(l2);
-  const m2=document.createElement('div'); m2.className='match';
-  [2,3].forEach(i=>{
-    const t=R[i][3][0]; let st=null;
-    if(t&&ff[1]) st = ff[1].reg===i?'picked':'out';
-    m2.appendChild(slotBtn(t,REGIONS[i].accent,st,()=>pickFF(i)));
-  });
-  left.appendChild(m2);
   wrap.appendChild(left);
 
   const mid=document.createElement('div'); mid.className='final-col';
-  const ml=document.createElement('div'); ml.className='round-label'; ml.textContent='The Final Cut';
-  mid.appendChild(ml);
+  const ml=document.createElement('div'); ml.className='round-label'; ml.textContent='The Final Cut'; mid.appendChild(ml);
   const m3=document.createElement('div'); m3.className='match';
   [0,1].forEach(s=>{
-    const t=ff[s]; let st=null;
-    if(t&&champ) st = champ.n===t.n?'picked':'out';
-    m3.appendChild(slotBtn(t, t?REGIONS[t.reg].accent:'var(--char)', st, ()=>pickChamp(s)));
+    const t=ff[s]; let st=null; if(t&&champ) st=champ.n===t.n?'picked':'out';
+    m3.appendChild(slotBtn(t,t?REGIONS[t.reg].accent:'#1C1917',st,()=>pickChamp(s)));
   });
-  mid.appendChild(m3);
-  wrap.appendChild(mid);
+  mid.appendChild(m3); wrap.appendChild(mid);
 
   const cc=document.createElement('div'); cc.className='champ-card';
   cc.innerHTML=`<div class="crown">${champ?'🏆':'🐗'}</div>
     <div class="tag">${champ?'Deli Case Champion':'Undecided'}</div>
     <div class="champ-name ${champ?'':'empty'}">${champ?champ.n:'Nothing has earned the crown'}</div>`;
-  wrap.appendChild(cc);
-  f.appendChild(wrap);
+  wrap.appendChild(cc); f.appendChild(wrap);
 
-  // counter
-  let made=0;
-  R.forEach(reg=>{ made += reg.slice(1).flat().filter(Boolean).length; });
-  made += ff.filter(Boolean).length + (champ?1:0);
-  const c=document.getElementById('counter');
-  c.textContent=String(Math.min(made+1,31)).padStart(2,'0');
+  let made=0; R.forEach(reg=>{made+=reg.slice(1).flat().filter(Boolean).length;});
+  made+=ff.filter(Boolean).length+(champ?1:0);
+  document.getElementById('counter').textContent=String(Math.min(made+1,31)).padStart(2,'0');
   let rn='Regional Round 1';
-  if(made>=16) rn='Regional Semis';
-  if(made>=24) rn='Regional Finals';
-  if(made>=28) rn='Final Four';
-  if(made>=30) rn='The Final Cut';
-  if(made>=31) rn='Champion crowned';
+  if(made>=16)rn='Regional Semis'; if(made>=24)rn='Regional Finals';
+  if(made>=28)rn='Final Four'; if(made>=30)rn='The Final Cut'; if(made>=31)rn='Champion crowned';
   document.getElementById('round-name').textContent=rn;
+
+  const sb=document.getElementById('share');
+  sb.disabled=!champ;
+  sb.textContent = champ ? 'Share my bracket' : 'Finish bracket to share';
 }
 
+/* ── Share card ── */
+function buildCard(){
+  const d=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const cells=REGIONS.map((reg,i)=>{
+    const w=R[i][3][0];
+    return `<div class="c-cell" style="box-shadow:5px 5px 0 ${reg.accent}">
+      <div class="r">${reg.name} Region</div>
+      <div class="w" style="color:${reg.accent}">${w?w.n:'—'}</div></div>`;
+  }).join('');
+  const runnerUp = ff.find(x=>x && x.n!==champ.n);
+  document.getElementById('card').innerHTML=`
+    <div class="c-top">
+      <div>
+        <div class="c-eye">Boar's Head Championship</div>
+        <div class="c-h1">The Deli Case</div>
+      </div>
+      <div class="c-date">Bracket filed<br><b style="color:#1C1917">${d}</b></div>
+    </div>
+    <div class="c-champ" style="box-shadow:10px 10px 0 ${REGIONS[champ.reg].accent}">
+      <div style="font-size:42px">🏆</div>
+      <div class="t">Deli Case Champion</div>
+      <div class="n">${champ.n}</div>
+    </div>
+    <div class="c-grid">${cells}</div>
+    <div class="c-foot">
+      <span>Runner-up · <b>${runnerUp?runnerUp.n:'—'}</b></span>
+      <span>32 products · 4 regions · 31 cuts</span>
+    </div>`;
+}
+
+async function makeImage(){
+  buildCard();
+  await document.fonts.ready;
+  const canvas = await html2canvas(document.getElementById('card'),{
+    scale:2, backgroundColor:'#F7EFE2', logging:false, useCORS:true
+  });
+  return new Promise(res=>canvas.toBlob(b=>res(b),'image/png'));
+}
+
+const scrim=document.getElementById('scrim'),
+      preview=document.getElementById('preview'),
+      status=document.getElementById('status');
+
+document.getElementById('share').onclick=async()=>{
+  if(!champ) return;
+  scrim.classList.add('on');
+  preview.innerHTML='<span class="working">Slicing…</span>';
+  status.textContent='';
+  blob=await makeImage();
+  const url=URL.createObjectURL(blob);
+  preview.innerHTML=`<img src="${url}" alt="Your completed Boar's Head bracket, champion ${champ.n}">`;
+  document.getElementById('native').style.display =
+    (navigator.canShare && navigator.canShare({files:[new File([blob],'x.png',{type:'image/png'})]})) ? '' : 'none';
+};
+
+document.getElementById('copy').onclick=async()=>{
+  if(!blob) return;
+  try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    status.textContent='Copied. Paste it anywhere.';
+  }catch{
+    status.textContent="Clipboard blocked by this browser. Use Download PNG instead.";
+  }
+};
+
+document.getElementById('download').onclick=()=>{
+  if(!blob) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`deli-case-${champ.n.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.png`;
+  a.click();
+  status.textContent='Saved to your downloads.';
+};
+
+document.getElementById('native').onclick=async()=>{
+  if(!blob) return;
+  const file=new File([blob],'deli-case-bracket.png',{type:'image/png'});
+  try{
+    await navigator.share({files:[file],title:"My Boar's Head bracket",
+      text:`${champ.n} takes the deli case.`});
+  }catch{ /* user cancelled */ }
+};
+
+document.getElementById('close').onclick=()=>scrim.classList.remove('on');
+scrim.onclick=e=>{ if(e.target===scrim) scrim.classList.remove('on'); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') scrim.classList.remove('on'); });
 document.getElementById('reset').onclick=init;
 init();
 </script>
